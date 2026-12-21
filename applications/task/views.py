@@ -4,6 +4,7 @@ import copy
 import os
 import time
 
+from django.conf import settings
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
 from rest_framework import mixins
@@ -26,6 +27,20 @@ from django_vue_cli.celery_app import app as celery_app
 
 @method_decorator(gzip_page, name="dispatch")
 class TaskViewSets(GenericViewSet):
+    def is_validated_data(self, data):
+        """统一在入口处做路径越权校验。
+
+        所有 task 接口的路径参数（file_path / file_full_path / root_path /
+        music_id3_info[].file_full_path / paths）都必须落在媒体库等允许的根目录内，
+        否则直接 400，避免遍历容器文件系统或移动/覆盖库外文件。
+        """
+        from applications.task.path_guard import validate_payload_paths
+
+        validated_data = super().is_validated_data(data)
+        return validate_payload_paths(
+            validated_data, allow_base_dir=self.action == "file_list"
+        )
+
     def get_serializer_class(self):
         if self.action == "file_list":
             return FileListSerializer
@@ -52,6 +67,10 @@ class TaskViewSets(GenericViewSet):
         """文件列表"""
         validate_data = self.is_validated_data(request.data)
         file_path = validate_data['file_path']
+        # 文件树的上一级会走到应用根目录（/app）。这里直接映射为媒体库根目录，
+        # 既不破坏前端"返回上一级"的交互，也不把源码/配置目录暴露在列表里。
+        if os.path.realpath(file_path) == os.path.realpath(str(settings.BASE_DIR)):
+            file_path = settings.MEDIA_ROOT
         sorted_fields = validate_data['sorted_fields']
         file_path_list = file_path.split('/')
         try:

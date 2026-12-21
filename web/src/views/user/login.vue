@@ -21,6 +21,36 @@
             </form>
             <p>Don't have an account? <a href="" class="a2">Sign up!</a></p>
         </div>
+
+        <!-- 仍在使用出厂默认密码 admin/admin 时的提示弹窗 -->
+        <div v-if="showDefaultPwdModal" class="pwd-mask">
+            <div class="pwd-modal">
+                <h3>您正在使用默认密码</h3>
+                <p class="pwd-warn">
+                    当前账号仍是出厂默认密码 admin/admin，任何人都能直接登录，建议立即修改。
+                </p>
+                <div class="pwd-field">
+                    <label>原密码</label>
+                    <input type="password" v-model="pwdForm.old_password" placeholder="请输入原密码">
+                </div>
+                <div class="pwd-field">
+                    <label>新密码</label>
+                    <input type="password" v-model="pwdForm.new_password" placeholder="至少 6 位">
+                </div>
+                <div class="pwd-field">
+                    <label>确认新密码</label>
+                    <input type="password" v-model="pwdForm.confirm_password" placeholder="请再次输入新密码"
+                           @keyup.enter="submitDefaultPassword">
+                </div>
+                <p v-if="pwdError" class="pwd-error">{{ pwdError }}</p>
+                <div class="pwd-actions">
+                    <a href="#" class="pwd-skip" @click.prevent="skipDefaultPassword">稍后修改</a>
+                    <a href="#" class="pwd-submit" @click.prevent="submitDefaultPassword">
+                        {{ changingPassword ? '提交中...' : '立即修改' }}
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -32,6 +62,15 @@
                 formData: {
                     username: '',
                     password: ''
+                },
+                // 默认密码提示弹窗
+                showDefaultPwdModal: false,
+                changingPassword: false,
+                pwdError: '',
+                pwdForm: {
+                    old_password: '',
+                    new_password: '',
+                    confirm_password: ''
                 }
             }
         },
@@ -39,7 +78,54 @@
             submitLogin() {
                 this.$api.Task.login(this.formData).then((res) => {
                     this.setCookie('AUTHORIZATION', 'jwt ' + res.token, 7)
-                    this.$router.push({name: 'home'})
+                    // 登录后检查是否仍在使用出厂默认口令
+                    this.$api.Task.loginInfo().then((profile) => {
+                        if (profile && profile.is_default_password) {
+                            this.showDefaultPwdModal = true
+                        } else {
+                            this.$router.push({name: 'home'})
+                        }
+                    }).catch(() => {
+                        this.$router.push({name: 'home'})
+                    })
+                })
+            },
+            skipDefaultPassword() {
+                this.showDefaultPwdModal = false
+                this.$router.push({name: 'home'})
+            },
+            submitDefaultPassword() {
+                if (this.changingPassword) return
+                const oldPassword = this.pwdForm.old_password
+                const newPassword = this.pwdForm.new_password
+                if (!oldPassword || !newPassword) {
+                    this.pwdError = '请填写原密码和新密码'
+                    return
+                }
+                if (newPassword.length < 6) {
+                    this.pwdError = '新密码至少 6 位'
+                    return
+                }
+                if (newPassword !== this.pwdForm.confirm_password) {
+                    this.pwdError = '两次输入的新密码不一致'
+                    return
+                }
+                this.pwdError = ''
+                this.changingPassword = true
+                this.$api.user.changePassword({
+                    old_password: oldPassword,
+                    new_password: newPassword
+                }).then((res) => {
+                    if (res && res.result) {
+                        this.showDefaultPwdModal = false
+                        this.$router.push({name: 'home'})
+                    } else {
+                        this.pwdError = (res && res.message) || '修改失败'
+                    }
+                }).catch((error) => {
+                    this.pwdError = (error && error.message) || '修改失败'
+                }).finally(() => {
+                    this.changingPassword = false
                 })
             }
         }
@@ -47,6 +133,81 @@
 </script>
 
 <style scoped>
+.pwd-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.pwd-modal {
+    width: 420px;
+    max-width: 92vw;
+    background: #fff;
+    border-radius: 6px;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+}
+
+.pwd-modal h3 {
+    margin: 0 0 10px;
+    font-size: 1.15rem;
+    color: #465e65;
+}
+
+.pwd-warn {
+    margin: 0 0 16px;
+    color: #c0392b;
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.pwd-field {
+    margin-bottom: 12px;
+}
+
+.pwd-field label {
+    display: block;
+    font-size: .8rem;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.pwd-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: .875rem;
+}
+
+.pwd-error {
+    color: #c0392b;
+    font-size: .8rem;
+    margin: 0 0 8px;
+}
+
+.pwd-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 16px;
+    font-size: .875rem;
+}
+
+.pwd-skip {
+    color: #888;
+}
+
+.pwd-submit {
+    color: #2b6cb0;
+    font-weight: 600;
+}
+
 .login-box {
     position: absolute;
     top: 50%;

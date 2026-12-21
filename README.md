@@ -156,9 +156,6 @@ issue 回复延迟可加入社群交流部署踩坑、曲库整理技巧；也�
 
 [MusicTag Web 自托管影音交流群](https://t.me/+oTffyBoNALM3Yzll)
 
-QQ1群：55893996 （已满）
-
-QQ2群：79502786（NAS/Docker影音自建玩家交流）
 
 QQ3群：787852379（NAS/Docker影音自建玩家交流）
 

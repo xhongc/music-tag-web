@@ -5,14 +5,18 @@ import copy
 import logging
 import re
 
-from mako import codegen, lexer
-from mako.exceptions import MakoException
-from mako.template import Template
-
 logger = logging
-# find mako template(format is ${xxx}，and ${}# not in xxx, # may raise memory error)
-TEMPLATE_PATTERN = re.compile(r"\${[^${}#]+}")
-MAKO_SAFETY_CHECK = True
+
+# 只接受 ${变量名}：变量名限 [A-Za-z_][A-Za-z0-9_]*
+#
+# 历史实现使用 Mako 的 Template(...).render_unicode(**data) 渲染标签字符串，
+# 属于无沙箱模板注入（SSTI），任何 ${__import__('os').popen(...)} 都会在服务端
+# 执行。现在改为纯变量查表替换：
+#   * 只有 value_maps 中已存在的变量名会被替换；
+#   * 任何表达式（括号、引号、点、空格、$ { } # 等）都不匹配，原样保留、绝不求值；
+#   * 未知变量名同样原样保留，避免静默丢数据。
+# 前端可用的占位符见 web/src/utils/musicVariables.js（与 MusicIDS.var_dict() 一一对应）。
+TEMPLATE_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
 def format_constant_key(key):
@@ -37,14 +41,6 @@ class ConstantTemplate(object):
     def __init__(self, data):
         self.data = data
 
-    def get_reference(self):
-        reference = []
-        templates = self.get_templates()
-        for tpl in templates:
-            reference += self.get_template_reference(tpl)
-        reference = list(set(reference))
-        return reference
-
     def get_templates(self):
         templates = []
         data = self.data
@@ -66,42 +62,29 @@ class ConstantTemplate(object):
         if isinstance(data, list):
             ldata = [""] * len(data)
             for index, item in enumerate(data):
-                ldata[index] = ConstantTemplate(copy.deepcopy(item)).resolve_data(value_maps)
+                ldata[index] = ConstantTemplate(copy.deepcopy(item)).resolve_data(
+                    value_maps
+                )
             return ldata
         if isinstance(data, tuple):
             ldata = [""] * len(data)
             for index, item in enumerate(data):
-                ldata[index] = ConstantTemplate(copy.deepcopy(item)).resolve_data(value_maps)
+                ldata[index] = ConstantTemplate(copy.deepcopy(item)).resolve_data(
+                    value_maps
+                )
             return tuple(ldata)
         if isinstance(data, dict):
             for key, value in list(data.items()):
-                data[key] = ConstantTemplate(copy.deepcopy(value)).resolve_data(value_maps)
+                data[key] = ConstantTemplate(copy.deepcopy(value)).resolve_data(
+                    value_maps
+                )
             return data
         return data
 
     @staticmethod
     def get_string_templates(string):
-        return list(set(TEMPLATE_PATTERN.findall(string)))
-
-    @staticmethod
-    def get_template_reference(template):
-        lex = lexer.Lexer(template)
-
-        try:
-            node = lex.parse()
-        except MakoException as e:
-            print("pipeline get template[{}] reference error[{}]".format(template, e))
-            return []
-
-        # Dummy compiler. _Identifiers class requires one
-        # but only interested in the reserved_names field
-        def compiler():
-            return None
-
-        compiler.reserved_names = set()
-        identifiers = codegen._Identifiers(compiler, node)
-
-        return list(identifiers.undeclared)
+        """返回字符串中所有占位符字面量，如 ['${title}', '${artist}']"""
+        return [match.group(0) for match in TEMPLATE_PATTERN.finditer(string)]
 
     @staticmethod
     def resolve_string(string, value_maps):
@@ -110,8 +93,12 @@ class ConstantTemplate(object):
         # 用解析出条件表达式中的key，返回的list ['${key1}','${key2}']
         templates = ConstantTemplate.get_string_templates(string)
 
-        # TODO keep render return object, here only process simple situation
-        if len(templates) == 1 and templates[0] == string and deformat_constant_key(string) in value_maps:
+        # 整个字符串就是一个占位符：直接返回变量值，保留原始类型
+        if (
+            len(templates) == 1
+            and templates[0] == string
+            and deformat_constant_key(string) in value_maps
+        ):
             return value_maps[deformat_constant_key(string)]
 
         for tpl in templates:
@@ -121,23 +108,19 @@ class ConstantTemplate(object):
 
     @staticmethod
     def resolve_template(template, value_maps):
-        data = {}
-        # todo mako语法安全性检查
-        # data.update(SANDBOX)
-        data.update(value_maps)
+        """把单个 ${name} 占位符替换为 value_maps 中的值。
+
+        不再使用任何模板引擎：只做白名单查表，未命中时原样返回。
+        """
         if not isinstance(template, str):
-            raise Exception("constant resolve error, template[%s] is not a string" % template)
-        try:
-            tm = Template(template)
-        except (MakoException, SyntaxError) as e:
-            logger.error("pipeline resolve template[{}] error[{}]".format(template, e))
+            raise Exception(
+                "constant resolve error, template[%s] is not a string" % template
+            )
+        match = TEMPLATE_PATTERN.fullmatch(template)
+        if not match:
             return template
-        try:
-            resolved = tm.render_unicode(**data)
-        except Exception as e:
-            logger.error("constant content({}) is invalid, data({}), error: {}".format(template, data, e))
+        name = match.group(1)
+        if name not in value_maps:
             return template
-        else:
-            return resolved
-
-
+        value = value_maps[name]
+        return "" if value is None else str(value)

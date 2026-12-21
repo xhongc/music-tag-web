@@ -2,7 +2,6 @@ from pathlib import Path
 import sys
 import os
 import datetime
-from django.core.exceptions import ImproperlyConfigured
 
 # lib文件夹中手动导入的第三方库
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -15,7 +14,36 @@ except ImportError:
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", globals().get("SECRET_KEY"))
 if not SECRET_KEY:
-    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set")
+    # 未通过环境变量/ local_settings 指定时，按部署随机生成并持久化，
+    # 避免任何镜像内置默认值（否则可离线伪造 admin JWT）。
+    _secret_key_path = os.path.join(BASE_DIR, "data", "secret_key")
+    try:
+        with open(_secret_key_path, "r", encoding="utf-8") as _fp:
+            SECRET_KEY = _fp.read().strip()
+    except OSError:
+        SECRET_KEY = None
+    if not SECRET_KEY:
+        from django.core.management.utils import get_random_secret_key
+
+        SECRET_KEY = get_random_secret_key()
+        try:
+            os.makedirs(os.path.dirname(_secret_key_path), exist_ok=True)
+            _fd = os.open(
+                _secret_key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+            )
+            with os.fdopen(_fd, "w", encoding="utf-8") as _fp:
+                _fp.write(SECRET_KEY)
+        except FileExistsError:
+            with open(_secret_key_path, "r", encoding="utf-8") as _fp:
+                _existing = _fp.read().strip()
+            if _existing:
+                SECRET_KEY = _existing
+        except OSError:
+            import logging as _logging
+
+            _logging.getLogger(__name__).warning(
+                "无法持久化 SECRET_KEY 到 %s，本次运行使用临时密钥", _secret_key_path
+            )
 
 DEBUG = False
 
