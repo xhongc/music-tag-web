@@ -133,15 +133,116 @@ services:
 3. 本地访问地址：127.0.0.1:8002/admin，默认账号密码 admin/admin，上线前修改管理员密码
 
 
-# 📷 V2 版本操作界面 User Interface
-远程浏览器批量管理NAS音乐标签、刮削元数据、整理曲库完整界面展示
-![img_13.png](img_13.png)
-![img_15.png](img_15.png)
-![img_16.png](img_16.png)
-![img_17.png](img_17.png)
-![img_18.png](img_18.png)
-![img_19.png](img_19.png)
-![img_12.png](img_12.png)
+# 📷 V2 功能与界面展示
+
+从整理音乐标签，到浏览和聆听私人曲库，Music Tag Web 将常用操作放进浏览器。以下为 V2 本地运行界面实拍，点击图片可查看原图。
+
+## PC 端：曲库管理与标签整理
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-home.png"><img src="docs/images/showcase/pc-home.png" alt="首页总览：从欢迎页快速掌握曲库规模、刮削完整度和近期播放情况。" width="100%"></a>
+      <p><strong>首页总览</strong><br>从欢迎页快速掌握曲库规模、刮削完整度和近期播放情况。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-statistics.png"><img src="docs/images/showcase/pc-statistics.png" alt="曲库统计与播放排行：查看歌曲、专辑、艺术家增长趋势，以及曲库容量、总时长和常听歌曲。" width="100%"></a>
+      <p><strong>曲库统计与播放排行</strong><br>查看歌曲、专辑、艺术家增长趋势，以及曲库容量、总时长和常听歌曲。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-tags.png"><img src="docs/images/showcase/pc-tags.png" alt="精细编辑音乐标签：编辑标题、文件名、艺术家、专辑、年份和分类信息，支持版本历史与 AI 风格识别入口。" width="100%"></a>
+      <p><strong>精细编辑音乐标签</strong><br>编辑标题、文件名、艺术家、专辑、年份和分类信息，支持版本历史与 AI 风格识别入口。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-plugins.png"><img src="docs/images/showcase/pc-plugins.png" alt="多源音乐标签刮削：统一管理智能标签源及多个音乐平台插件，查看运行状态、配置参数和测试入口。" width="100%"></a>
+      <p><strong>多源音乐标签刮削</strong><br>统一管理智能标签源及多个音乐平台插件，查看运行状态、配置参数和测试入口。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-tools.png"><img src="docs/images/showcase/pc-tools.png" alt="批量整理与自动化工具：集中使用自动修改标签、分层整理文件夹、简繁转换、拆分文件名和替换文本等工具。" width="100%"></a>
+      <p><strong>批量整理与自动化工具</strong><br>集中使用自动修改标签、分层整理文件夹、简繁转换、拆分文件名和替换文本等工具。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-history.png"><img src="docs/images/showcase/pc-history.png" alt="可追溯的操作记录：按时间查看任务执行结果，展开详情，并通过筛选和运行日志定位问题。" width="100%"></a>
+      <p><strong>可追溯的操作记录</strong><br>按时间查看任务执行结果，展开详情，并通过筛选和运行日志定位问题。</p>
+    </td>
+  </tr>
+</table>
+
+## PC 端：音乐收藏与聆听
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-discover.png"><img src="docs/images/showcase/pc-discover.png" alt="发现音乐：从精选歌曲、热门艺术家和推荐专辑进入私人曲库，寻找下一首想听的音乐。" width="100%"></a>
+      <p><strong>发现音乐</strong><br>从精选歌曲、热门艺术家和推荐专辑进入私人曲库，寻找下一首想听的音乐。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-library.png"><img src="docs/images/showcase/pc-library.png" alt="歌曲收藏馆：切换卡片与列表视图，按最近添加、播放次数或名称浏览，查看音频参数并批量选择。" width="100%"></a>
+      <p><strong>歌曲收藏馆</strong><br>切换卡片与列表视图，按最近添加、播放次数或名称浏览，查看音频参数并批量选择。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-albums.png"><img src="docs/images/showcase/pc-albums.png" alt="专辑封面墙：用唱片封面浏览专辑，结合排序、筛选和缺失封面入口整理收藏。" width="100%"></a>
+      <p><strong>专辑封面墙</strong><br>用唱片封面浏览专辑，结合排序、筛选和缺失封面入口整理收藏。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-album-details.png"><img src="docs/images/showcase/pc-album-details.png" alt="专辑详情：集中展示专辑封面、艺术家、曲目和音频信息，从一张唱片继续探索曲库。" width="100%"></a>
+      <p><strong>专辑详情</strong><br>集中展示专辑封面、艺术家、曲目和音频信息，从一张唱片继续探索曲库。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-artist.png"><img src="docs/images/showcase/pc-artist.png" alt="艺术家详情：查看艺术家的专辑、热门歌曲与曲库数量，通过播放、随机和全部歌曲入口继续聆听。" width="100%"></a>
+      <p><strong>艺术家详情</strong><br>查看艺术家的专辑、热门歌曲与曲库数量，通过播放、随机和全部歌曲入口继续聆听。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/pc-player.png"><img src="docs/images/showcase/pc-player.png" alt="封面与歌词播放器：在独立播放页面查看大幅封面、歌曲信息和歌词，并切换默认或沉浸歌词样式。" width="100%"></a>
+      <p><strong>封面与歌词播放器</strong><br>在独立播放页面查看大幅封面、歌曲信息和歌词，并切换默认或沉浸歌词样式。</p>
+    </td>
+  </tr>
+</table>
+
+## 移动端：随身听歌，也能整理标签
+
+手机浏览器可使用专门适配小屏的音乐页面，浏览专辑、查看艺术家、控制播放，也能随时编辑元数据。
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="docs/images/showcase/mobile-discover.png"><img src="docs/images/showcase/mobile-discover.png" alt="发现音乐：精选推荐、播放列表，以及电台、有声书和音乐视频入口，搭配常驻迷你播放器。" width="100%"></a>
+      <p><strong>发现音乐</strong><br>精选推荐、播放列表，以及电台、有声书和音乐视频入口，搭配常驻迷你播放器。</p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="docs/images/showcase/mobile-albums.png"><img src="docs/images/showcase/mobile-albums.png" alt="随身专辑库：以双列封面浏览专辑，切换最近添加、最近播放等排序，快速找到想听的唱片。" width="100%"></a>
+      <p><strong>随身专辑库</strong><br>以双列封面浏览专辑，切换最近添加、最近播放等排序，快速找到想听的唱片。</p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="docs/images/showcase/mobile-artist.png"><img src="docs/images/showcase/mobile-artist.png" alt="艺术家主页：在手机上查看艺术家封面和曲库信息，进入热门歌曲、随机播放与全部歌曲。" width="100%"></a>
+      <p><strong>艺术家主页</strong><br>在手机上查看艺术家封面和曲库信息，进入热门歌曲、随机播放与全部歌曲。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="docs/images/showcase/mobile-player.png"><img src="docs/images/showcase/mobile-player.png" alt="掌上播放器：展示当前歌曲封面与信息，在专门适配小屏的页面控制播放。" width="100%"></a>
+      <p><strong>掌上播放器</strong><br>展示当前歌曲封面与信息，在专门适配小屏的页面控制播放。</p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="docs/images/showcase/mobile-queue.png"><img src="docs/images/showcase/mobile-queue.png" alt="播放队列：查看当前曲目和播放顺序，使用随机、打乱等队列操作，并进入多端同播。" width="100%"></a>
+      <p><strong>播放队列</strong><br>查看当前曲目和播放顺序，使用随机、打乱等队列操作，并进入多端同播。</p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="docs/images/showcase/mobile-tags.png"><img src="docs/images/showcase/mobile-tags.png" alt="手机修改标签：在手机浏览器中编辑基础信息与分类标签，随时整理 NAS 曲库中的单首音乐。" width="100%"></a>
+      <p><strong>手机修改标签</strong><br>在手机浏览器中编辑基础信息与分类标签，随时整理 NAS 曲库中的单首音乐。</p>
+    </td>
+  </tr>
+</table>
+
+> 截图来自 V2 本地运行实例。具体功能与可用标签源以部署版本及实际配置为准。
 
 # 💬 交流与反馈 Contact me
 如果你在 self-hosted Docker 部署、NAS目录挂载、Navidrome 联动、批量标签刮削过程中遇到报错、功能需求，欢迎先 Star 项目后提交 issues。
